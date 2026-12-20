@@ -1,0 +1,23 @@
+name: Run examples
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  examples:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        sdk: [v0.1.0, master]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: CVMStudioLabs/cvm
+          ref: ${{ matrix.sdk }}
+          path: sdk
+          persist-credentials: false
+      - run: cmake -S sdk -B sdk/build -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build sdk/build --parallel 4
+      - run: python3 check.py sdk/bin
